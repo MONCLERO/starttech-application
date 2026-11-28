@@ -1,0 +1,108 @@
+name: Backend CI/CD
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "k8s/**"
+      - "scripts/**"
+      - ".github/workflows/backend-ci-cd.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-scan-deploy:
+    name: Build, Scan and Deploy Backend
+    runs-on: ubuntu-latest
+
+    steps:
+      # Checkout application repository
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Setup Go
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      # Run backend tests
+      - name: Run Go tests
+        working-directory: backend
+        run: go test ./...
+
+      # Configure AWS using static credentials
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      # Login to Amazon ECR
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # Build Docker image
+      - name: Build backend Docker image
+        env:
+          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          REPOSITORY: starttech-backend-api
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build \
+            -t "$REGISTRY/$REPOSITORY:$IMAGE_TAG" \
+            ./backend
+
+      # Scan Docker image
+      - name: Scan Docker image with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ steps.login-ecr.outputs.registry }}/starttech-backend-api:${{ github.sha }}
+          format: table
+          severity: CRITICAL,HIGH
+          exit-code: "0"
+
+      # Push image to ECR
+      - name: Push image to ECR
+        env:
+          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          REPOSITORY: starttech-backend-api
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker push "$REGISTRY/$REPOSITORY:$IMAGE_TAG"
+
+      #  Install deployment utilities
+      - name: Install deployment utilities
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gettext-base
+
+      # Install kubectl
+      - name: Setup kubectl
+        uses: azure/setup-kubectl@v4
+
+      # Configure Kubernetes access
+      - name: Configure Kubernetes access
+        run: |
+          aws eks update-kubeconfig \
+            --region "${{ vars.AWS_REGION }}" \
+            --name starttech-cluster
+
+      # Deploy backend to EKS
+      - name: Deploy backend to EKS
+        env:
+          BACKEND_IMAGE: ${{ steps.login-ecr.outputs.registry }}/starttech-backend-api:${{ github.sha }}
+          REDIS_ADDR: ${{ vars.REDIS_ADDR }}
+          COOKIE_DOMAINS: ${{ vars.COOKIE_DOMAINS }}
+          ALLOWED_ORIGINS: ${{ vars.ALLOWED_ORIGINS }}
+          MONGO_URI: ${{ secrets.MONGO_URI }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          JWT_SECRET_KEY: ${{ secrets.JWT_SECRET_KEY }}
+          REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
+        run: bash scripts/deploy-backend.sh
