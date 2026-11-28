@@ -1,0 +1,16 @@
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+  namespace: starttech
+data:
+  PORT: "8080"
+  ENABLE_CACHE: "true"
+  REDIS_ADDR: "${REDIS_ADDR}"
+  JWT_EXPIRATION_HOURS: "72"
+  LOG_LEVEL: "info"
+  LOG_FORMAT: "json"
+  SECURE_COOKIE: "true"
+  COOKIE_DOMAINS: "${COOKIE_DOMAINS}"
+  ALLOWED_ORIGINS: "${ALLOWED_ORIGINS}"

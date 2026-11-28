@@ -1,0 +1,43 @@
+
+# Git
+.git
+.gitignore
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Go build artifacts
+*.exe
+*.test
+*.out
+*.a
+*.o
+vendor/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Documentation
+README*
+docs/
+
+# Docker files not needed in the build context
+docker-compose*.yml
+docker-compose*.yaml
+
+# Temporary files
+tmp/
+temp/
