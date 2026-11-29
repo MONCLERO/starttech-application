@@ -32,7 +32,6 @@ logs/
 
 # Documentation
 README*
-docs/
 
 # Docker files not needed in the build context
 docker-compose*.yml
