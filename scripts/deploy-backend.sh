@@ -9,7 +9,6 @@ echo "Deploying backend application..."
 # Validate required environment variables
 : "${BACKEND_IMAGE:?BACKEND_IMAGE is required}"
 : "${REDIS_ADDR:?REDIS_ADDR is required}"
-: "${COOKIE_DOMAINS:?COOKIE_DOMAINS is required}"
 : "${ALLOWED_ORIGINS:?ALLOWED_ORIGINS is required}"
 : "${MONGO_URI:?MONGO_URI is required}"
 : "${DB_NAME:?DB_NAME is required}"

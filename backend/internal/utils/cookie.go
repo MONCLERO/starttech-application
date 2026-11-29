@@ -33,5 +33,6 @@ func GetCookieDomain(c *gin.Context, allowedDomains []string) string {
 		return allowedDomains[0]
 	}
 
-	return "localhost"
+	//return "localhost"
+	return ""
 }
