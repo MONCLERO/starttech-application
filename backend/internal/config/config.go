@@ -29,6 +29,7 @@ func LoadConfig(path string) (config Config, err error) {
 	viper.SetConfigName(".env")
 	viper.SetConfigType("env")
 
+	viper.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
 	viper.AutomaticEnv()
 
 	// Set default values
@@ -42,6 +43,29 @@ func LoadConfig(path string) (config Config, err error) {
 	err = viper.ReadInConfig()
 	if err != nil {
 		if _, ok := err.(viper.ConfigFileNotFoundError); !ok {
+			return
+		}
+	}
+
+	// Explicitly bind environment variables
+	envKeys := []string{
+		"PORT",
+		"MONGO_URI",
+		"DB_NAME",
+		"JWT_SECRET_KEY",
+		"JWT_EXPIRATION_HOURS",
+		"ENABLE_CACHE",
+		"REDIS_ADDR",
+		"REDIS_PASSWORD",
+		"LOG_LEVEL",
+		"LOG_FORMAT",
+		"COOKIE_DOMAINS",
+		"SECURE_COOKIE",
+		"ALLOWED_ORIGINS",
+	}
+
+	for _, key := range envKeys {
+		if err = viper.BindEnv(key); err != nil {
 			return
 		}
 	}
