@@ -12,6 +12,7 @@ echo "Deploying backend application..."
 : "${ALLOWED_ORIGINS:?ALLOWED_ORIGINS is required}"
 : "${MONGO_URI:?MONGO_URI is required}"
 : "${DB_NAME:?DB_NAME is required}"
+: "${COOKIE_DOMAINS:?COOKIE_DOMAINS is required}"
 : "${JWT_SECRET_KEY:?JWT_SECRET_KEY is required}"
 
 # Ensure required tools are available
