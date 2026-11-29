@@ -2,7 +2,7 @@ name: Backend CI/CD
 
 on:
   push:
-    branches: [feature/ci-cd]
+    branches: [main]
     paths:
       - "backend/**"
       - "k8s/**"
